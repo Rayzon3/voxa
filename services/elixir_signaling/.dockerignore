@@ -1,0 +1,6 @@
+_build
+deps
+.coverage
+erl_crash.dump
+*.beam
+.DS_Store

@@ -1,0 +1,52 @@
+version: "3.9"
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports: ["5672:5672", "15672:15672"]
+
+  postgres:
+    image: postgres:15
+    ports: ["5432:5432"]
+    environment:
+      POSTGRES_PASSWORD: example
+      POSTGRES_USER: voxa
+      POSTGRES_DB: voxa
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  coturn:
+    image: instrumentisto/coturn
+    network_mode: host
+    volumes:
+      - ./infrastructure/coturn/turnserver.conf:/etc/turnserver.conf:ro
+    command: ["-c", "/etc/turnserver.conf"]
+
+  elixir_signaling:
+    build: ./services/elixir_signaling
+    environment:
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672
+      PORT: 4000
+    ports: ["4000:4000"]
+    depends_on: [rabbitmq]
+
+  node_sfu:
+    build: ./services/node_sfu
+    environment:
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672
+      SFU_LISTEN_IP: 0.0.0.0
+      ANNOUNCED_IP: 127.0.0.1
+    ports: ["3001:3001"]
+    depends_on: [rabbitmq]
+
+  web:
+    build: ./services/web
+    environment:
+      NEXT_PUBLIC_SIGNALING_WS: ws://localhost:4000/ws/room/demo
+      NEXT_PUBLIC_TURN_HOST: localhost
+      NEXT_PUBLIC_TURN_USER: turnuser
+      NEXT_PUBLIC_TURN_PASS: turnpass
+    ports: ["3000:3000"]
+    depends_on: [elixir_signaling, node_sfu, coturn]
+
+volumes:
+  pgdata: {}

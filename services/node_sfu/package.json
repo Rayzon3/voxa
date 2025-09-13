@@ -1,0 +1,17 @@
+{
+  "name": "node_sfu",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx src/index.ts"
+  },
+  "dependencies": {
+    "amqplib": "^0.10.4",
+    "mediasoup": "^3.14.14",
+    "uuid": "^9.0.1"
+  },
+  "devDependencies": {
+    "tsx": "^4.7.0",
+    "@types/node": "^22.0.0"
+  }
+}
